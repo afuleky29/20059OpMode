@@ -27,7 +27,7 @@ public class _20059AutoOpMk1 extends LinearOpMode {
     while (opModeIsActive() && (runtime.seconds() < 1.25)) {
       if (runtime.seconds() >= 1); {
         setPowerAll(0.3, 1);
-        telemetry.addData("WAAA", runtime.seconds());
+        telemetry.addData("No waa", runtime.seconds());
         telemetry.update();
       }
     }
