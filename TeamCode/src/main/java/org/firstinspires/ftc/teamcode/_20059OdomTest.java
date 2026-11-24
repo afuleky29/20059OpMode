@@ -16,6 +16,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -29,11 +30,11 @@ public class _20059OdomTest extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(57.9795, 8.5, 90);
+    private final Pose start = poseFactory.of(58, 8.5, 90);
     private final Pose shootingPositionPath = poseFactory.of(58, 17, 90);
-    private final Pose moveLeft = poseFactory.of(20, 17, 179.999);
-    private final Pose moveForward = poseFactory.of(20, 101, 90);
-    private final Pose moveRight = poseFactory.of(14, 101, 180);
+    private final Pose moveLeft = poseFactory.of(28, 17, 180);
+    private final Pose moveForward = poseFactory.of(28, 103, 90);
+    private final Pose moveRight = poseFactory.of(14, 103, 180);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -47,7 +48,8 @@ public class _20059OdomTest extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        Shooter = hardwareMap.get(DcMotor.class, "Shooter");
+        DcMotorEx Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
+        Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
@@ -76,7 +78,8 @@ public class _20059OdomTest extends LinearOpMode {
 
     public Path shootingPositionPath() {
         Paths.line(start, shootingPositionPath).constant(shootingPositionPath);
-        Shooter.setPower(0.785); //faster shoot speed
+        double shooterSpeed = (4800 / 60.0) * 28;
+        Shooter.setPower(shooterSpeed); //faster shoot speed
         sleep(5000); //Let shooter get up to speed
         Intake.setPower(-1); //ball 1 launch (hear me out max speed on intake for short time so it goes bam and then stops quickly)
         sleep(200);
