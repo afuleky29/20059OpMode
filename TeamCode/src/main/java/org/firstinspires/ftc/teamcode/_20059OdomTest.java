@@ -15,34 +15,40 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
+@Autonomous(name = "_20059OdomTest", group = "Autonomous")
 public class _20059OdomTest extends LinearOpMode {
 
+
+    private DcMotor Shooter = null;
+    private DcMotor Intake = null;
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(58.6825, 7.9338, 90);
-    private final Pose path1 = poseFactory.of(58.6479, 20.8554, 180);
-    private final Pose point2 = poseFactory.of(22.477, 20.8854, 179.9525);
-    private final Pose point3 = poseFactory.of(22.0238, 100.1392, 90.3277);
-    private final Pose point4 = poseFactory.of(7.7101, 100.2475, 179.5663);
+    private final Pose start = poseFactory.of(57.9795, 8.5, 90);
+    private final Pose shootingPositionPath = poseFactory.of(58, 17, 90);
+    private final Pose moveLeft = poseFactory.of(20, 17, 179.999);
+    private final Pose moveForward = poseFactory.of(20, 101, 90);
+    private final Pose moveRight = poseFactory.of(14, 101, 180);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4())
+                follow(follower, shootingPositionPath()),
+                follow(follower, moveLeft()),
+                follow(follower, moveForward()),
+                follow(follower, moveRight())
         );
     }
 
     @Override
     public void runOpMode() {
+        Shooter = hardwareMap.get(DcMotor.class, "Shooter");
+        Intake = hardwareMap.get(DcMotor.class, "Intake");
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -68,19 +74,34 @@ public class _20059OdomTest extends LinearOpMode {
         }
     }
 
-    public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+    public Path shootingPositionPath() {
+        Paths.line(start, shootingPositionPath).constant(shootingPositionPath);
+        Shooter.setPower(0.785); //faster shoot speed
+        sleep(5000); //Let shooter get up to speed
+        Intake.setPower(-1); //ball 1 launch (hear me out max speed on intake for short time so it goes bam and then stops quickly)
+        sleep(200);
+        Intake.setPower(0);
+        sleep(750); //wait for shooter not to long tho
+        Intake.setPower(-1); //ball 2 launch
+        sleep(200);
+        Intake.setPower(0);
+        sleep(750);
+        Intake.setPower(-1); // Ball 3 and 4 (might want to space these out but I think itll work)
+        sleep(3000);
+        Intake.setPower(0);
+        Shooter.setPower(0);
+        return Paths.line(start, shootingPositionPath).constant(shootingPositionPath);
     }
 
-    public Path path2() {
-        return Paths.line(path1, point2).tangent();
+    public Path moveLeft() {
+        return Paths.line(shootingPositionPath, moveLeft).tangent();
     }
 
-    public Path path3() {
-        return Paths.line(point2, point3).tangent();
+    public Path moveForward() {
+        return Paths.line(moveLeft, moveForward).tangent();
     }
 
-    public Path path4() {
-        return Paths.line(point3, point4).tangent();
+    public Path moveRight() {
+        return Paths.line(moveForward, moveRight).tangent();
     }
 }

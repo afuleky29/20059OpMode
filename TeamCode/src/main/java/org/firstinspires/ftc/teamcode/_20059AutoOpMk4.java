@@ -43,8 +43,8 @@ public class _20059AutoOpMk4 extends LinearOpMode {
       Intake.setPower(0);
       sleep(1000); //wait for shooter not to long tho
       Intake.setPower(-0.5); //ball 2 launch
-      sleep(200); 
-      Intake.setPower(0); 
+      sleep(200);
+      Intake.setPower(0);
       Shooter.setPower(-0.825); // lower speed bc that works sometimes?
       sleep(500);
       Intake.setPower(-0.5); // Ball 3 and 4 (might want to space these out but I think itll work)
