@@ -1,16 +1,18 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "_20059TeleOpMk1", group = "Linear OpMode")
 public class _20059TeleOpMk1 extends LinearOpMode {
 
-//telemetry.addLine("A/B for On/Off Instructions");
+  //telemetry.addLine("A/B for On/Off Instructions");
 //telemetry.addLine("X/Y for On/Off ZPB");
-  
   @Override
   public void runOpMode() {
     /*INITIALIZATION*/
@@ -19,16 +21,19 @@ public class _20059TeleOpMk1 extends LinearOpMode {
     int instructions = 1; //turn on off instructions
     int ZPB = 1; //turn on off fast stop (Zero Power Behavior)
     int debug = 0;
-    int speed = 1; //1slow 2fast
+    double speed = 1.5; //1slow 2fast
     int direction = 1;
     int servoLoop = 0;
-    int shooterPower = 0;
+    double shooterPower = 0;
+
     DcMotor FL;//namehere//
     DcMotor FR;
     DcMotor BL;
     DcMotor BR;
     DcMotor Intake;
     DcMotor Shooter;
+
+
     Servo Flipper;
     Servo Launch;
     //map motor to variable
@@ -77,7 +82,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
       telemetry.addData("Debug", debug);
       telemetry.update();
     }
-    
+
     waitForStart();
     if (opModeIsActive()); {
       /*PLAY ONCE*/
@@ -100,31 +105,6 @@ public class _20059TeleOpMk1 extends LinearOpMode {
         float rightTrigger = -gamepad1.right_trigger;
         float leftTrigger = -gamepad1.left_trigger;
         //speed controls
-        if (gamepad1.y) {
-          //slow (not very speed)
-          speed = 1;
-        }
-        
-        if (gamepad1.x) {
-          //fast (very speed)
-          speed = 2;
-        }
-        
-        if (gamepad1.a) {
-          if (direction == 1) {
-            // reverse direction
-            direction = -1;
-          } else {
-            // normal direction
-            direction = 1;
-          }
-        }
-        
-        if (gamepad1.right_bumper) {
-          Launch.setPosition(0);
-          Launch.setPosition(0.25);
-        }
-        
         if (gamepad1.b) {
           // start the servo off at closed position (0)
           // move the servo to out (60)
@@ -139,7 +119,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           }
           servoLoop = 0;
         }
-          
+
         if (leftY != 0) {
           //foward backward
           FL.setPower(-leftY*speed*direction);
@@ -159,7 +139,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
             BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
           }
         }
-        
+
         if (rightX != 0) {
           //rotate left right
           FL.setPower(rightX*speed);
@@ -167,7 +147,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           FR.setPower(rightX*speed);
           BR.setPower(rightX*speed);
         }
-        
+
         if (leftX != 0) {
           //strafe left right
           FL.setPower(leftX*speed*direction);
@@ -175,36 +155,26 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           BL.setPower(-leftX*speed*direction);
           BR.setPower(-leftX*speed*direction);
         }
-        
-        if (gamepad1.right_trigger > 0) {
-          Intake.setPower(rightTrigger);
-        } else {
-          Intake.setPower(0);
-        }
-        
-        if (gamepad1.left_trigger > 0) {
-          Intake.setPower(-leftTrigger);
-        } else {
-          Intake.setPower(0);
-        }
-        
+
         if (gamepad1.dpad_up) {
-          shooterPower += 1;
+          Intake.setPower(-0.5);
         } else if (gamepad1.dpad_down) {
-          shooterPower -=1;
-          if (shooterPower < 0) {
-            shooterPower = 0;
-          }
-        } else {
-          shooterPower = 0;
+          Intake.setPower(0.5);
+        } else if (gamepad1.y) {
+          Intake.setPower(0);
         }
-        
-        if (shooterPower != 0) {
-          Shooter.setPower(shooterPower/3);
-        } else {
+
+        if (gamepad1.a) {
+          Shooter.setPower(-0.76);
+        } else if (gamepad1.b) {
+          Shooter.setPower(0.76);
+        }
+
+        if (gamepad1.x) {
           Shooter.setPower(0);
         }
-        
+
+
         //TELEMETRY (read the readme)
         //text on side is telemetry
         //telemetry.addData("-----------------");
@@ -213,7 +183,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           telemetry.addData("ZPB stands for 'Zero Power Behavior' (Auto Dampeners)", zpbMode);
           telemetry.addLine("----------");
         }
-        
+
         telemetry.addData("CSM", speed);
         if (debug == 1) {
           telemetry.addLine("----------");

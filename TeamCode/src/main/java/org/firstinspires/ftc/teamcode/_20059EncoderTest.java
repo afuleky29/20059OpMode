@@ -23,8 +23,8 @@ public class _20059EncoderTest extends LinearOpMode {
 
 
     private DcMotorEx Shooter = null;
-    private static final double ticksPerRev = 383.6;
-    private static final double targetRpm = 18.0;
+    private static final double ticksPerRev = 28;
+    private static final double targetRpm = 200.0;
     private DcMotor Intake = null;
     private Follower follower;
 
@@ -76,30 +76,37 @@ public class _20059EncoderTest extends LinearOpMode {
         }
     }
 
-    public double velocity() {
-        double actualTicksPerSec = Shooter.getVelocity();
-        return (actualTicksPerSec / ticksPerRev) * 60.0;
+    private double rpmToTicksPerSec(double rpm) {
+        return (rpm * ticksPerRev) / 60.0;
     }
+
+    private double ticksPerSecToRpm(double ticksPerSecond) {
+        return (ticksPerSecond / ticksPerRev) * 60.0;
+    }
+
     public Path shootingPositionPath() {
         Paths.line(start, shootingPositionPath).constant(shootingPositionPath);
-        double targetTicksPerSec = (targetRpm * ticksPerRev) / 60.0;
-        Shooter.setVelocity(-targetTicksPerSec); //faster shoot speed
-        sleep(7000); //Let shooter get up to speed
-        double currentRPM = velocity(); //find current RPM from function above
-        telemetry.addData("Target RPM", targetTicksPerSec); //target RPM set telemetry
-        telemetry.addData("RPM", currentRPM); //current RPM is returned value of velocity
+        double targetTPS = rpmToTicksPerSec(targetRpm);
+        double currentTPS = Shooter.getVelocity();
+        double currentRpm = ticksPerSecToRpm(currentTPS);
+        Shooter.setVelocity(-targetTPS); //faster shoot speed
+        sleep(6000); //Let shooter get up to speed
+        telemetry.addData("Target RPM", targetTPS); //target RPM set telemetry
+        telemetry.addData("RPM", currentTPS); //current RPM is returned value of velocity
         Intake.setPower(1); //ball 1 launch (hear me out max speed on intake for short time so it goes bam and then stops quickly)
         sleep(200);
         Intake.setPower(0);
         sleep(750); //wait for shooter not to long tho
-        currentRPM = velocity();
-        telemetry.addData("RPM", currentRPM);
+        currentTPS = Shooter.getVelocity();
+        currentRpm = ticksPerSecToRpm(currentTPS);
+        telemetry.addData("RPM", currentTPS);
         Intake.setPower(1); //ball 2 launch
         sleep(200);
         Intake.setPower(0);
         sleep(750);
-        currentRPM = velocity();
-        telemetry.addData("RPM", currentRPM);
+        currentTPS = Shooter.getVelocity();
+        currentRpm = ticksPerSecToRpm(currentTPS);
+        telemetry.addData("RPM", currentTPS);
         Intake.setPower(1); // Ball 3 and 4 (might want to space these out but I think itll work)
         sleep(3000);
         Intake.setPower(0);
