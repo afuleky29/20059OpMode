@@ -5,6 +5,9 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDCoefficients;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -19,7 +22,7 @@ public class _20059Debug extends LinearOpMode {
     public static int direction = 1;
     public static double ZPB = 1;
     public static double shooterPower = 1;
-    public static double shooterRPM = rpmToTPS(60);
+    public static double shooterRPM = rpmToTPS(3750);
     public static double shooterTPS = 60;
 
     public static double rpmToTPS(double rpm) {
@@ -51,6 +54,9 @@ public class _20059Debug extends LinearOpMode {
         Flipper = hardwareMap.get(Servo.class, "Flipper");
         Launch = hardwareMap.get(Servo.class, "Launch");
 
+        Shooter.setDirection(DcMotor.Direction.REVERSE);
+        PIDFCoefficients pidNew = new PIDFCoefficients(-1, 0, 0, 11);
+        Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
 
         waitForStart();
         if (opModeIsActive()); {
@@ -113,11 +119,11 @@ public class _20059Debug extends LinearOpMode {
 
                 if (gamepad1.a) {
                     //Shooter.setPower(-0.76);
-                    Shooter.setVelocity(-0.5);
+                    Shooter.setVelocity(shooterRPM);
                 }
                 if (gamepad1.b) {
                     //Shooter.setPower(0.1);
-                    Shooter.setVelocity(-1);
+                    Shooter.setVelocity(2000);
                 }
 
                 if (gamepad1.x) {
