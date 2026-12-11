@@ -22,11 +22,12 @@ public class _20059Debug extends LinearOpMode {
     public static int direction = 1;
     public static double ZPB = 1;
     public static double shooterPower = 1;
-    public static double shooterRPM = rpmToTPS(3750);
+    public static double shooterRPM = 6000;
     public static double shooterTPS = 60;
 
     public static double rpmToTPS(double rpm) {
-        return (rpm / 60) * 28;
+        double correction = (1.5 * rpm) + 750;
+        return (correction / 60) * 28;
     }
     @Override
     public void runOpMode() {
@@ -54,8 +55,8 @@ public class _20059Debug extends LinearOpMode {
         Flipper = hardwareMap.get(Servo.class, "Flipper");
         Launch = hardwareMap.get(Servo.class, "Launch");
 
-        Shooter.setDirection(DcMotor.Direction.REVERSE);
-        PIDFCoefficients pidNew = new PIDFCoefficients(-1, 0, 0, 11);
+        Shooter.setDirection(DcMotor.Direction.FORWARD);
+        PIDFCoefficients pidNew = new PIDFCoefficients(-5, 0, 0, 11);
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
 
         waitForStart();
@@ -119,7 +120,7 @@ public class _20059Debug extends LinearOpMode {
 
                 if (gamepad1.a) {
                     //Shooter.setPower(-0.76);
-                    Shooter.setVelocity(shooterRPM);
+                    Shooter.setVelocity(rpmToTPS(-shooterRPM));
                 }
                 if (gamepad1.b) {
                     //Shooter.setPower(0.1);

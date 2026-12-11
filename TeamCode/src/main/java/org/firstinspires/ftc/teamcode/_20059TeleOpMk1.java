@@ -150,18 +150,26 @@ public class _20059TeleOpMk1 extends LinearOpMode {
 
         if (rightX != 0) {
           //rotate left right
+          double compensationRight = 0;
+          if (leftX*speed < 0.8*speed) {
+            compensationRight = 0.14*speed;
+          }
           FL.setPower(rightX*speed);
-          BL.setPower(rightX*speed);
           FR.setPower(rightX*speed);
-          BR.setPower(rightX*speed);
+          BL.setPower(rightX*speed-compensationRight);
+          BR.setPower(rightX*speed-compensationRight);
         }
 
         if (leftX != 0) {
           //strafe left right
+          double compensationLeft = 0;
+          if (leftX*speed > 0.8*speed) {
+            compensationLeft = 0.25*speed;
+          }
           FL.setPower(leftX*speed*direction);
           FR.setPower(leftX*speed*direction);
-          BL.setPower(-leftX*speed*direction);
-          BR.setPower(-leftX*speed*direction);
+          BL.setPower(-leftX*speed*direction+compensationLeft);
+          BR.setPower(-leftX*speed*direction+compensationLeft);
         }
 
         if (gamepad1.dpad_up) {
