@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,6 +12,12 @@ import com.qualcomm.robotcore.hardware.Servo;
 @TeleOp(name = "_20059TeleOpMk1", group = "Linear OpMode")
 public class _20059TeleOpMk1 extends LinearOpMode {
 
+  public static double shooterRPM = rpmToTPS(60);
+  public static double shooterTPS = 60;
+
+  public static double rpmToTPS(double rpm) {
+    return (rpm / 60) * 28;
+  }
   //telemetry.addLine("A/B for On/Off Instructions");
 //telemetry.addLine("X/Y for On/Off ZPB");
   @Override
@@ -18,6 +25,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
     /*INITIALIZATION*/
     //RUNS ONCE on INT (Before run)
     //motor definitions
+
     int instructions = 1; //turn on off instructions
     int ZPB = 1; //turn on off fast stop (Zero Power Behavior)
     int debug = 0;
@@ -31,7 +39,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
     DcMotor BL;
     DcMotor BR;
     DcMotor Intake;
-    DcMotor Shooter;
+    DcMotorEx Shooter;
 
 
     Servo Flipper;
@@ -42,7 +50,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
     BL = hardwareMap.get(DcMotor.class, "BL");
     BR = hardwareMap.get(DcMotor.class, "BR");
     Intake = hardwareMap.get(DcMotor.class, "Intake");
-    Shooter = hardwareMap.get(DcMotor.class, "Shooter");
+    Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
     Flipper = hardwareMap.get(Servo.class, "Flipper");
     Launch = hardwareMap.get(Servo.class, "Launch");
     telemetry.addData("Instructions", instructions);
@@ -165,9 +173,9 @@ public class _20059TeleOpMk1 extends LinearOpMode {
         }
 
         if (gamepad1.a) {
-          Shooter.setPower(-0.76);
+          Shooter.setVelocity(-shooterTPS);
         } else if (gamepad1.b) {
-          Shooter.setPower(0.76);
+          Shooter.setPower(0.10);
         }
 
         if (gamepad1.x) {
@@ -192,6 +200,14 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           telemetry.addData("Gamepad 1 RightX", rightX);
           telemetry.addData("Gamepad 1 RightY", rightY);
         }
+        double shooterCurrentTPS = Shooter.getVelocity();
+        double shooterCurrentRPM = (shooterCurrentTPS / 28) * 60;
+
+        telemetry.addData("TargetTPS", shooterTPS);
+        telemetry.addData("TargetRPM", shooterRPM);
+        telemetry.addData("CurrentTPS", shooterCurrentTPS);
+        telemetry.addData("CurrentRPM", shooterCurrentRPM);
+        telemetry.update();
         telemetry.update();
       }
     }
