@@ -56,7 +56,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
     Launch = hardwareMap.get(Servo.class, "Launch");
 
     //don't EVER touch these I will personally murder you (looking at you Gabe)
-    PIDFCoefficients pidNew = new PIDFCoefficients(15, 0.5, 4, 10);
+    PIDFCoefficients pidNew = new PIDFCoefficients(12, 0.5, 5, 10);
     Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
 
     telemetry.addData("Instructions", instructions);
@@ -119,6 +119,11 @@ public class _20059TeleOpMk1 extends LinearOpMode {
         float rightY = -gamepad1.right_stick_y/2;
         float rightTrigger = -gamepad1.right_trigger;
         float leftTrigger = -gamepad1.left_trigger;
+
+        //rpm counts
+        double shooterCurrentTPS = Shooter.getVelocity();
+        double shooterCurrentRPM = (shooterCurrentTPS / 28) * 60;
+
         //speed controls
         if (gamepad1.b) {
           // start the servo off at closed position (0)
@@ -197,6 +202,14 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           Shooter.setPower(0);
         }
 
+        shooterCurrentTPS = Shooter.getVelocity(); //refresh rpm count for auto shoot
+        shooterCurrentRPM = (shooterCurrentTPS / 28) * 60;
+
+        //Somewhat Auto shoot (test)
+        if (-shooterCurrentTPS >= shooterRPM - 100 && gamepad1.dpad_right) {
+          Intake.setPower(0.4);
+        }
+
 
         //TELEMETRY (read the readme)
         //text on side is telemetry
@@ -215,12 +228,13 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           telemetry.addData("Gamepad 1 RightX", rightX);
           telemetry.addData("Gamepad 1 RightY", rightY);
         }
-        double shooterCurrentTPS = Shooter.getVelocity();
-        double shooterCurrentRPM = (shooterCurrentTPS / 28) * 60;
+        shooterCurrentTPS = Shooter.getVelocity();
+        shooterCurrentRPM = (shooterCurrentTPS / 28) * 60;
 
         telemetry.addData("Good f-ing luck", 1);
         telemetry.addData("", "");
-
+        telemetry.addData("CurrentRPM", shooterCurrentRPM);
+        telemetry.addLine("----------");
 
         telemetry.addData("TargetTPS", shooterTPS);
         telemetry.addData("TargetRPM", shooterRPM);
