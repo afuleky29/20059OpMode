@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -24,7 +25,7 @@ public class _20059EncoderTest extends LinearOpMode {
 
     private DcMotorEx Shooter = null;
     private static final double ticksPerRev = 28;
-    private static final double targetRpm = 200.0;
+    private static final double targetRpm = 3325;
     private DcMotor Intake = null;
     private Follower follower;
 
@@ -51,6 +52,8 @@ public class _20059EncoderTest extends LinearOpMode {
         Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
         Shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        PIDFCoefficients pidNew = new PIDFCoefficients(15, 0.5, 4, 10);
+        Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
@@ -90,14 +93,9 @@ public class _20059EncoderTest extends LinearOpMode {
         double targetTPS = rpmToTicksPerSec(targetRpm);
         double currentTPS = Shooter.getVelocity();
         double currentRpm = ticksPerSecToRpm(currentTPS);
-        Shooter.setVelocity(-200); //faster shoot speed
+        Shooter.setVelocity(-targetRpm); //faster shoot speed
         currentTPS = Shooter.getVelocity();
-        while (currentTPS < 180 && opModeIsActive()) {
-            currentTPS = Shooter.getVelocity();
-            telemetry.addData("TPS", currentTPS);
-            telemetry.update();
-        }
-        //sleep(6000); //Let shooter get up to speed
+        sleep(6000); //Let shooter get up to speed
         telemetry.addData("Target RPM", targetRpm);
         telemetry.addData("TPS", currentTPS);//target RPM set telemetry
         telemetry.addData("RPM", currentRpm); //current RPM is returned value of velocity

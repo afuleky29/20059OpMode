@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -12,29 +13,29 @@ import com.qualcomm.robotcore.hardware.Servo;
 @TeleOp(name = "_20059TeleOpMk1", group = "Linear OpMode")
 public class _20059TeleOpMk1 extends LinearOpMode {
 
-  public static double shooterRPM = rpmToTPS(60);
+  public static double shooterRPM = rpmToTPS(3325);
   public static double shooterTPS = 60;
 
   public static double rpmToTPS(double rpm) {
     return (rpm / 60) * 28;
   }
   //telemetry.addLine("A/B for On/Off Instructions");
-//telemetry.addLine("X/Y for On/Off ZPB");
+  //telemetry.addLine("X/Y for On/Off ZPB");
   @Override
   public void runOpMode() {
     /*INITIALIZATION*/
     //RUNS ONCE on INT (Before run)
-    //motor definitions
+    //motor & variable definitions
 
     int instructions = 1; //turn on off instructions
     int ZPB = 1; //turn on off fast stop (Zero Power Behavior)
     int debug = 0;
-    double speed = 1.5; //1slow 2fast
+    double speed = 1; //0-1
     int direction = 1;
     int servoLoop = 0;
     double shooterPower = 0;
 
-    DcMotor FL;//namehere//
+    DcMotor FL;//name here//
     DcMotor FR;
     DcMotor BL;
     DcMotor BR;
@@ -53,6 +54,11 @@ public class _20059TeleOpMk1 extends LinearOpMode {
     Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
     Flipper = hardwareMap.get(Servo.class, "Flipper");
     Launch = hardwareMap.get(Servo.class, "Launch");
+
+    //don't EVER touch these I will personally murder you (looking at you Gabe)
+    PIDFCoefficients pidNew = new PIDFCoefficients(15, 0.5, 4, 10);
+    Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
+
     telemetry.addData("Instructions", instructions);
     telemetry.addData("ZPB", ZPB);
     telemetry.addLine("B for On/Off Instructions");
@@ -61,6 +67,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
 
     telemetry.update();
     while (opModeInInit()) {
+      //buggiest code i've ever written the bot doesn't like it
       if (gamepad1.b) {
         if (instructions == 1) {
           instructions = 0;
@@ -129,13 +136,13 @@ public class _20059TeleOpMk1 extends LinearOpMode {
         }
 
         if (leftY != 0) {
-          //foward backward
+          //forward backward
           FL.setPower(-leftY*speed*direction);
           FR.setPower(leftY*speed*direction);
           BL.setPower(-leftY*speed*direction);
           BR.setPower(leftY*speed*direction);
         } else {
-          //stopping is desireable
+          //stopping is desirable
           FL.setPower(0);
           FR.setPower(0);
           BL.setPower(0);
@@ -152,7 +159,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           //rotate left right
           double compensationRight = 0;
           if (leftX*speed < 0.8*speed) {
-            compensationRight = 0.14*speed;
+            compensationRight = 0.18*speed;
           }
           FL.setPower(rightX*speed);
           FR.setPower(rightX*speed);
@@ -164,7 +171,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           //strafe left right
           double compensationLeft = 0;
           if (leftX*speed > 0.8*speed) {
-            compensationLeft = 0.25*speed;
+            compensationLeft = 0.28*speed;
           }
           FL.setPower(leftX*speed*direction);
           FR.setPower(leftX*speed*direction);
@@ -173,17 +180,17 @@ public class _20059TeleOpMk1 extends LinearOpMode {
         }
 
         if (gamepad1.dpad_up) {
-          Intake.setPower(-0.5);
+          Intake.setPower(-0.4);
         } else if (gamepad1.dpad_down) {
-          Intake.setPower(0.5);
+          Intake.setPower(0.4);
         } else if (gamepad1.y) {
           Intake.setPower(0);
         }
 
         if (gamepad1.a) {
-          Shooter.setVelocity(-shooterTPS);
+          Shooter.setVelocity(-shooterRPM);
         } else if (gamepad1.b) {
-          Shooter.setPower(0.10);
+          Shooter.setPower(0.4);
         }
 
         if (gamepad1.x) {
@@ -193,6 +200,7 @@ public class _20059TeleOpMk1 extends LinearOpMode {
 
         //TELEMETRY (read the readme)
         //text on side is telemetry
+        //no I did not repeat a word dumb Android Studio (remove this line to see error)
         //telemetry.addData("-----------------");
         if (instructions == 1) {
           telemetry.addLine("CSM stands for 'Current Speed Mode'");
@@ -200,7 +208,6 @@ public class _20059TeleOpMk1 extends LinearOpMode {
           telemetry.addLine("----------");
         }
 
-        telemetry.addData("CSM", speed);
         if (debug == 1) {
           telemetry.addLine("----------");
           telemetry.addData("Gamepad 1 LeftX", leftX);
@@ -211,14 +218,16 @@ public class _20059TeleOpMk1 extends LinearOpMode {
         double shooterCurrentTPS = Shooter.getVelocity();
         double shooterCurrentRPM = (shooterCurrentTPS / 28) * 60;
 
+        telemetry.addData("Good f-ing luck", 1);
+        telemetry.addData("", "");
+
+
         telemetry.addData("TargetTPS", shooterTPS);
         telemetry.addData("TargetRPM", shooterRPM);
         telemetry.addData("CurrentTPS", shooterCurrentTPS);
         telemetry.addData("CurrentRPM", shooterCurrentRPM);
         telemetry.update();
-        telemetry.update();
       }
     }
   }
 }
-
